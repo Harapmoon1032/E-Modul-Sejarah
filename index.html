@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Modul Sejarah</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+    }
+    .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "react": "https://esm.sh/react@18.2.0",
+      "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+      "lucide-react": "https://esm.sh/lucide-react@0.344.0?deps=react@18.2.0"
+    }
+  }
+  </script>
+
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <script type="text/babel" data-type="module">
+    import React, { useState, useEffect } from 'react';
+    import { createRoot } from 'react-dom/client';
+    import { 
+      Home, Search, BookOpen, HelpCircle, User, 
+      ChevronLeft, Award, Clock, Star, Map, 
+      CheckCircle2, PlayCircle, FileText, ArrowRight,
+      Shield, Swords, Landmark, Globe, Compass,
+      Check, X, Moon, Sun, Layers, Book
+    } from 'lucide-react';
+
+    // --- MOCK DATA BASED ON BRIEF ---
+    const KURIKULUM = {
+      "Kelas X": [
+        { 
+          id: "x-1", title: "Bab 1: Pengantar Ilmu Sejarah", icon: <Globe size={24} />, color: "bg-blue-100 text-blue-600",
+          desc: "Pengertian, Ruang Lingkup, Diakronik, Sinkronik, Perubahan & Keberlanjutan.",
+          materi: {
+            tujuan: "Siswa mampu menjelaskan konsep sinkronik dan diakronik dalam sejarah.",
+            apersepsi: "Pernahkah kamu berpikir mengapa kita harus mengingat masa lalu? Sejarah bukan sekadar hafalan tanggal, tapi panduan masa depan.",
+            inti: "Sejarah berasal dari kata 'Syajarotun' (pohon). Mengandung konsep Perubahan, Perkembangan, Pengulangan, dan Kesinambungan. Terdapat dua cara berpikir: Diakronik (memanjang dalam waktu) dan Sinkronik (meluas dalam ruang).",
+            aktivitas: "timeline_mock"
+          }
+        },
+        { 
+          id: "x-2", title: "Bab 2: Penelitian Sejarah", icon: <Search size={24} />, color: "bg-green-100 text-green-600", 
+          desc: "Sumber Sejarah, Metode Sejarah, Tahapan Penelitian, Historiografi.",
+          materi: {
+            tujuan: "Memahami tahapan penelitian sejarah dan jenis sumber sejarah.",
+            apersepsi: "Bagaimana sejarawan tahu apa yang terjadi 1000 tahun lalu? Mereka menggunakan metode detektif!",
+            inti: "Tahapan penelitian: Heuristik (pengumpulan sumber), Kritik (verifikasi), Interpretasi (penafsiran), Historiografi (penulisan). Sumber bisa berupa primer (langsung) atau sekunder.",
+            aktivitas: null
+          }
+        },
+        { 
+          id: "x-3", title: "Bab 3: Masa Praaksara", icon: <Compass size={24} />, color: "bg-orange-100 text-orange-600", 
+          desc: "Manusia Purba di Indonesia, Corak Kehidupan, Kebudayaan (Batu & Logam).",
+          materi: {
+            tujuan: "Mengetahui jenis manusia purba dan corak kehidupannya di Nusantara.",
+            apersepsi: "Bayangkan hidup tanpa listrik, internet, bahkan tulisan. Bagaimana nenek moyang kita bertahan hidup?",
+            inti: "Praaksara adalah masa sebelum manusia mengenal tulisan. Di Indonesia ditemukan Meganthropus, Pithecanthropus, dan Homo. Mereka bertahan dengan berburu, meramu, hingga bercocok tanam.",
+            aktivitas: "map_mock"
+          }
+        },
+        {
+          id: "x-4", title: "Bab 4: Peradaban Awal Dunia", icon: <Landmark size={24} />, color: "bg-purple-100 text-purple-600",
+          desc: "Mesopotamia, Mesir Kuno, Yunani, Romawi, India, Tiongkok & Pengaruhnya.",
+          materi: {
+            tujuan: "Menganalisis peradaban awal dunia dan pengaruhnya terhadap masa kini.",
+            apersepsi: "Dari mana asal mula konsep demokrasi atau sistem kalender 365 hari? Mari jelajahi peradaban kuno!",
+            inti: "Peradaban besar lahir di lembah sungai. Mesopotamia (Tigris-Eufrat) dengan huruf paku, Mesir (Nil) dengan piramida, hingga peradaban Sungai Kuning di Tiongkok.",
+            aktivitas: "timeline_mock"
+          }
+        }
+      ],
+      "Kelas XI": [
+        { 
+          id: "xi-1", title: "Bab 5: Penjajahan Bangsa Eropa di Indonesia", icon: <Globe size={24} />, color: "bg-red-100 text-red-600",
+          desc: "Penjelajahan Samudra, Kedatangan Bangsa Barat, dan Perluasan Kolonialisme.",
+          subBab: [
+            { 
+              id: "xi-1a", parentId: "xi-1", title: "Sub-Bab 5.1: Penjelajahan Samudra", icon: <Globe size={24} />, color: "bg-red-100 text-red-600", 
+              desc: "Motivasi Penjelajahan Bangsa Barat (Gold, Glory, Gospel).",
+              materi: {
+                tujuan: "Setelah pembelajaran ini, siswa mampu menyimpulkan latar belakang dan faktor pendorong penjelajahan samudra bangsa Eropa.",
+                apersepsi: "Mengapa bangsa Eropa berlayar sangat jauh ke Nusantara? Salah satu jawabannya: rempah-rempah bernilai sangat tinggi dan jalur dagang lama ke Timur terputus.",
+                inti: "Materi detail tersedia dalam paragraf dan gambar selingan di bawah ini.",
+                blok: [
+                  {
+                    judul: "Runtuhnya Kekaisaran Romawi dan Dampaknya",
+                    teks: "Kekaisaran Romawi pernah menjadi pusat kekuatan besar di Eropa, namun setelah runtuh pada tahun 476 M, wilayah Eropa memasuki masa kemunduran yang dikenal sebagai Dark Age. Kemunduran ini tidak hanya berdampak pada politik, tetapi juga pada jaringan ekonomi dan perdagangan. Jalur perdagangan antara Asia dan Eropa yang sebelumnya relatif stabil menjadi terganggu, sehingga bangsa-bangsa Eropa kesulitan memperoleh barang-barang penting dari Timur. Kondisi ini menjadi salah satu latar historis yang mendorong bangsa Eropa mencari jalur pelayaran baru secara langsung."
+                  },
+                  {
+                    gambar: { src: "assets/bab5_images/p09_01.jpg", caption: "Peta kekuasaan Romawi dan jalur perdagangan Eropa-Asia." }
+                  },
+                  {
+                    judul: "Perang Salib dan Perubahan Arah Perdagangan",
+                    teks: "Perang Salib berlangsung dalam kurun panjang dan melibatkan kekuatan Kristen Eropa melawan Turki Seljuk serta kekuatan Muslim di kawasan Timur Tengah. Perebutan Yerusalem menjadi titik konflik utama. Salah satu dampak penting perang ini adalah terhambatnya jalur dagang lama Eropa ke Timur. Selain itu, bangsa Eropa mulai menyadari ketertinggalan mereka dalam bidang ilmu pengetahuan, teknologi, dan maritim dibanding kawasan Timur. Kesadaran ini kemudian memicu percepatan pengembangan teknologi pelayaran dan semangat mencari jalur dagang alternatif."
+                  },
+                  {
+                    gambar: { src: "assets/bab5_images/p10_01.jpg", caption: "Ilustrasi Perang Salib." }
+                  },
+                  {
+                    judul: "Jatuhnya Konstantinopel Tahun 1453",
+                    teks: "Ketika Konstantinopel jatuh ke tangan Turki Utsmani pada tahun 1453 di bawah kepemimpinan Sultan Muhammad II, akses pedagang Eropa menuju pusat perdagangan penting di kawasan itu semakin terbatas. Kebijakan pelabuhan dan kontrol dagang yang ketat membuat harga komoditas Timur, termasuk rempah-rempah, melonjak bagi pasar Eropa. Keadaan ini memperbesar dorongan bangsa Eropa untuk menembus sumber rempah-rempah secara langsung tanpa bergantung pada perantara."
+                  },
+                  {
+                    gambar: { src: "assets/bab5_images/p11_01.jpg", caption: "Sultan Muhammad II (Mehmed II), penakluk Konstantinopel." }
+                  },
+                  {
+                    judul: "Rempah-rempah dan Dorongan Ekonomi Eropa",
+                    teks: "Rempah-rempah seperti cengkih, pala, dan lada memiliki nilai ekonomi sangat tinggi di Eropa karena dibutuhkan untuk pengawet makanan, obat, dan kebutuhan rumah tangga. Nilai jual yang tinggi menjadikan rempah sebagai komoditas strategis. Kebutuhan besar ini mendorong kerajaan-kerajaan Eropa membiayai ekspedisi maritim jarak jauh. Dari sinilah lahir orientasi pelayaran yang bukan sekadar penjelajahan, tetapi juga persaingan dagang dan perebutan pengaruh."
+                  },
+                  {
+                    gambar: { src: "assets/bab5_images/p11_02.jpg", caption: "Rempah-rempah sebagai komoditas utama." }
+                  },
+                  {
+                    judul: "Faktor Pendorong Penjelajahan Samudra",
+                    teks: "Penjelajahan samudra didorong oleh kombinasi faktor ekonomi, politik, agama, ilmu pengetahuan, dan teknologi. Faktor-faktor tersebut meliputi semangat reconquista, keinginan mendapatkan rempah-rempah, hasrat memperbesar kekayaan, semangat 3G (Gold, Glory, Gospel), kemajuan teknologi kapal dan navigasi, serta berkembangnya teori bumi bulat oleh Copernicus dan Galileo. Ditambah lagi, kisah perjalanan Marco Polo memantik imajinasi Eropa tentang kekayaan Asia. Dengan latar inilah pelayaran besar bangsa Barat menuju Timur, termasuk Nusantara, menjadi agenda strategis yang terencana."
+                  },
+                  {
+                    gambar: { src: "assets/bab5_images/p15_01.jpg", caption: "Peta rute penjelajahan samudra bangsa Eropa." }
+                  }
+                ],
+                videoId: "a4K7Zc13w6c", 
+                aktivitas: null
+              }
+            },
+            { 
+              id: "xi-1b", parentId: "xi-1", title: "Sub-Bab 5.2: Kedatangan Bangsa Barat", icon: <Map size={24} />, color: "bg-orange-100 text-orange-600", 
+              desc: "Rute dan Tokoh Penjelajah Eropa di Indonesia.",
+              materi: {
+                tujuan: "Setelah pembelajaran ini, siswa mampu menjelaskan proses kedatangan Portugis, Spanyol, Belanda, dan Inggris ke Indonesia.",
+                apersepsi: "Kedatangan bangsa Barat ke Nusantara tidak terjadi sekaligus, tetapi bertahap, dengan motif dagang rempah yang kemudian berkembang menjadi persaingan politik dan militer.",
+                inti: "Materi detail tersedia dalam paragraf dan gambar selingan di bawah ini.",
+                blok: [
+                  {
+                    judul: "Awal Kedatangan Bangsa Barat ke Nusantara",
+                    teks: "Setelah menemukan rute pelayaran samudra, bangsa-bangsa Eropa mulai mencapai wilayah Asia Tenggara dan Nusantara. Kedatangan mereka pada awalnya dibungkus tujuan perdagangan, terutama rempah-rempah. Namun dalam perkembangannya, hubungan dagang itu bergeser menjadi upaya monopoli, persaingan antarkekuatan Eropa, intervensi politik lokal, hingga pembentukan basis kekuasaan kolonial."
+                  },
+                  {
+                    judul: "Portugis: Malaka, Maluku, dan Sunda Kelapa",
+                    teks: "Portugis mencapai India pada 1498, lalu memperkuat ekspansi ke Asia Tenggara. Tahun 1511, di bawah Alfonso d'Albuquerque, Portugis menaklukkan Malaka. Dari Malaka, ekspedisi bergerak ke Maluku pada 1512 dan diterima oleh Ternate yang saat itu berkonflik dengan Tidore. Portugis membangun benteng dan menjalankan monopoli perdagangan rempah. Selain itu mereka juga melakukan penyebaran agama Katolik. Pada 1522, Portugis membuat Perjanjian Sunda Kelapa dengan Pajajaran. Saat Portugis kembali untuk merealisasi perjanjian, pasukan Demak di bawah Fatahillah menyerang dan menang. Nama Sunda Kelapa kemudian berubah menjadi Jayakarta."
+                  },
+                  {
+                    gambar: { src: "assets/bab5_images/p16_01.jpg", caption: "Alfonso d'Albuquerque." }
+                  },
+                  {
+                    judul: "Spanyol: Ekspedisi Magelhaens dan Del Cano",
+                    teks: "Kedatangan Portugis ke Maluku segera diikuti Spanyol. Ekspedisi Magelhaens mencapai Cebu pada 7 April 1521. Setelah Magelhaens terbunuh, pelayaran dilanjutkan Sebastian del Cano hingga mencapai Maluku pada tahun yang sama. Kedatangan Spanyol diterima Tidore, tetapi ditentang Portugis karena dianggap melanggar hak monopoli. Persaingan kedua pihak diselesaikan lewat Perjanjian Saragosa pada 22 April 1529 yang menempatkan Spanyol berfokus ke Filipina, sedangkan Portugis tetap aktif di Maluku."
+                  },
+                  {
+                    gambar: { src: "assets/bab5_images/p17_04.png", caption: "Sebastian del Cano." }
+                  },
+                  {
+                    judul: "Belanda dan Inggris: Dari Perdagangan ke Persaingan Kekuasaan",
+                    teks: "Belanda semula memperoleh rempah dari Lisabon, tetapi perubahan politik di Eropa mendorong mereka berlayar langsung ke Nusantara. Armada Cornelis de Houtman tiba di Banten pada 1596, lalu disusul Jacob van Neck pada 1598. Persaingan antarpedagang Belanda memicu pembentukan VOC tahun 1602 untuk menyatukan kongsi dan memperkuat posisi monopoli. Inggris mengalami persoalan serupa dengan jalur Lisabon, lalu membangun East India Company (EIC) di India pada 1600. Dari sana Inggris datang ke Nusantara, dan pada 1602 utusan James Lancaster memperoleh izin membangun kantor dagang di Banten serta Jayakarta."
+                  },
+                  {
+                    gambar: { src: "assets/bab5_images/p18_01.jpg", caption: "Ilustrasi kedatangan Belanda di Indonesia." }
+                  },
+                  {
+                    judul: "Kronologi Pokok Kedatangan",
+                    teks: "Portugis menaklukkan Malaka pada 1511 dan mencapai Maluku pada 1512. Spanyol mencapai Maluku pada 1521 di bawah kelanjutan ekspedisi del Cano. Belanda datang ke Banten pada 1596 dan 1598 melalui dua gelombang awal. Inggris datang ke Banten pada 1602 lewat ekspedisi James Lancaster. Rangkaian ini menunjukkan bahwa dalam rentang abad ke-16 hingga awal abad ke-17, Nusantara menjadi pusat perebutan jalur dagang global."
+                  }
+                ],
+                videoId: "bZJ-E2_dC9c",
+                aktivitas: "timeline_mock"
+              }
+            },
+            { 
+              id: "xi-1c", parentId: "xi-1", title: "Sub-Bab 5.3: Perluasan Kolonialisme", icon: <Shield size={24} />, color: "bg-amber-100 text-amber-600", 
+              desc: "Monopoli, Imperialisme, dan Perebutan Hegemoni di Nusantara.",
+              materi: {
+                tujuan: "Setelah pembelajaran ini, siswa mampu menjelaskan perkembangan kolonialisme-imperialisme Portugis, Spanyol, Belanda, dan Inggris di Indonesia.",
+                apersepsi: "Kedatangan Eropa ke Nusantara dimulai dari perdagangan, namun kemudian berubah menjadi penguasaan politik, ekonomi, dan wilayah.",
+                inti: "Materi detail tersedia dalam paragraf dan gambar selingan di bawah ini.",
+                blok: [
+                  {
+                    judul: "Peralihan dari Dagang ke Penjajahan",
+                    teks: "Dalam tahap awal, bangsa Eropa datang dengan kepentingan perdagangan. Akan tetapi, ketika mereka melihat keuntungan rempah yang sangat besar, strategi berubah menjadi penguasaan jalur niaga, penguatan militer, campur tangan politik lokal, dan pendirian pusat kekuasaan. Proses inilah yang kemudian membentuk kolonialisme dan imperialisme Barat di Indonesia."
+                  },
+                  {
+                    judul: "Portugis di Malaka dan Maluku",
+                    teks: "Portugis menaklukkan Malaka pada 1511, lalu membuka jalur ke Maluku. Hubungan awal dengan Ternate berjalan baik dan melahirkan kerja sama perdagangan cengkih. Benteng didirikan di Ternate pada 1522. Namun ketegangan meningkat karena politik intervensi dan kristenisasi. Konflik puncak terjadi setelah Sultan Hairun terbunuh, yang berujung pengusiran Portugis dari Ternate pada 1575. Setelah itu Portugis memindahkan basis dan tetap meninggalkan jejak budaya, bahasa, serta agama di beberapa wilayah Indonesia Timur."
+                  },
+                  {
+                    gambar: { src: "assets/bab5_images/p23_02.jpg", caption: "Peta Malaka." }
+                  },
+                  {
+                    gambar: { src: "assets/bab5_images/p24_01.jpg", caption: "Benteng Portugis di Ternate (Kastela)." }
+                  },
+                  {
+                    judul: "Spanyol dan Persaingan di Kawasan Timur",
+                    teks: "Spanyol dan Portugis sama-sama bergerak dalam ekspansi maritim global yang dipengaruhi legitimasi gereja dan perjanjian pembagian dunia. Perjanjian Tordesillas dan kemudian Saragosa menjadi dasar pembagian zona pengaruh, walaupun di lapangan persaingan tetap tajam. Spanyol akhirnya lebih terkonsentrasi di Filipina, tetapi sempat membangun kontak ekonomi dan budaya di wilayah utara Sulawesi serta Maluku."
+                  },
+                  {
+                    gambar: { src: "assets/bab5_images/p25_01.jpg", caption: "Ilustrasi Perjanjian Tordesillas." }
+                  },
+                  {
+                    judul: "Belanda: Era VOC dan Konsolidasi Kekuasaan",
+                    teks: "Belanda membentuk VOC pada 1602 untuk mengendalikan persaingan antarkongsi dan memperkuat monopoli rempah. VOC memperoleh hak oktrooi, yaitu hak istimewa seperti monopoli perdagangan, membentuk angkatan perang, membangun benteng, menyatakan perang, mengangkat pegawai, menjalankan pengadilan, serta mencetak uang. Tahun 1619, Jayakarta direbut dan diubah menjadi Batavia sebagai pusat administrasi serta perdagangan VOC. Dalam memperluas kekuasaan, Belanda menjalankan politik devide et impera yang memanfaatkan konflik antarkerajaan lokal."
+                  },
+                  {
+                    gambar: { src: "assets/bab5_images/p27_01.jpg", caption: "Lambang VOC." }
+                  },
+                  {
+                    gambar: { src: "assets/bab5_images/p28_03.jpg", caption: "Kota Batavia pada masa kolonial." }
+                  },
+                  {
+                    judul: "Dari Bubar VOC ke Hindia Belanda",
+                    teks: "Menjelang akhir abad ke-18, VOC mengalami kebangkrutan karena korupsi, beban biaya perang, dan persaingan dagang. VOC dibubarkan pada 1799 dan kekuasaan beralih ke pemerintah kolonial Belanda (Hindia Belanda). Pada masa Daendels (1808-1811), fokus utama diarahkan ke pertahanan Pulau Jawa, termasuk pembangunan Jalan Raya Pos Anyer-Panarukan dengan kerja paksa yang menelan banyak korban rakyat."
+                  },
+                  {
+                    judul: "Cultuurstelsel (Tanam Paksa) dan Dampaknya",
+                    teks: "Pada 1830, Van den Bosch menerapkan sistem tanam paksa (cultuurstelsel). Rakyat diwajibkan menanam komoditas ekspor seperti kopi, tebu, dan teh untuk kepentingan kas kolonial. Praktik ini disertai kerja paksa, pajak berat, dan tekanan administratif yang sangat merugikan masyarakat desa. Bagi Belanda, kebijakan ini menghasilkan surplus keuangan besar; bagi rakyat Indonesia, kebijakan ini menimbulkan kemiskinan, kelaparan, dan penderitaan sosial yang luas."
+                  },
+                  {
+                    gambar: { src: "assets/bab5_images/p30_01.jpg", caption: "Ilustrasi sistem tanam paksa." }
+                  },
+                  {
+                    judul: "Politik Pintu Terbuka, Agraria, dan Buruh Kontrak",
+                    teks: "Sejak 1870 diberlakukan Politik Pintu Terbuka yang memberi ruang luas bagi modal swasta asing. Agrarische Wet dan Suiker Wet mempercepat ekspansi perkebunan dan industri gula. Bersamaan dengan itu, sistem buruh kontrak (Koeli Ordonnantie) meluas di kawasan perkebunan luar Jawa. Dalam praktiknya, posisi buruh tetap lemah, upah rendah, dan perlindungan hak sering tidak berjalan efektif sehingga eksploitasi tetap terjadi."
+                  },
+                  {
+                    gambar: { src: "assets/bab5_images/p31_01.jpg", caption: "Pabrik gula pada era kolonial." }
+                  },
+                  {
+                    judul: "Politik Etis dan Dinamika Akhir Kolonialisme Klasik",
+                    teks: "Kritik kemanusiaan terhadap kebijakan kolonial melahirkan gagasan Politik Etis, terutama setelah Van Deventer menulis tentang hutang budi Belanda kepada rakyat Indonesia. Program yang diusulkan adalah edukasi, irigasi, dan emigrasi. Walaupun pelaksanaannya tetap diarahkan untuk kepentingan kolonial, kebijakan pendidikan membuka akses terbatas bagi penduduk pribumi dan pada akhirnya ikut melahirkan kelompok terpelajar yang berperan penting dalam kebangkitan nasional."
+                  },
+                  {
+                    gambar: { src: "assets/bab5_images/p33_02.jpg", caption: "Politik Etis dalam kebijakan kolonial Belanda." }
+                  },
+                  {
+                    judul: "Peran Inggris",
+                    teks: "Inggris melalui East India Company tetap menjadi pesaing penting Belanda dalam perdagangan regional. Dalam periode tertentu, Inggris bahkan sempat memegang kendali pemerintahan di Jawa pada masa Thomas Stamford Raffles sebelum wilayah kembali berada di bawah Belanda. Hal ini menunjukkan bahwa kolonialisme di Indonesia bukan proses tunggal, melainkan bagian dari kompetisi imperial antarkekuatan Eropa."
+                  }
+                ],
+                videoId: "M5ZItgLhtI8",
+                aktivitas: null
+              }
+            }
+          ]
+        },
+        { 
+          id: "xi-2", title: "Bab 6: Sistem Kolonial Belanda", icon: <Book size={24} />, color: "bg-amber-100 text-amber-600", 
+          desc: "Tanam Paksa, Politik Etis, Dampak Kolonialisme bagi rakyat.",
+          materi: {
+            tujuan: "Menganalisis sistem penjajahan VOC hingga masa Hindia Belanda.",
+            apersepsi: "Pernah dengar Cultuurstelsel? Sistem ini membawa kekayaan bagi Belanda namun kesengsaraan bagi pribumi.",
+            inti: "Gubernur Jenderal Van den Bosch menerapkan Tanam Paksa (1830) untuk menutup kas Belanda. Penderitaan rakyat memicu kritik keras (Max Havelaar) yang melahirkan Politik Etis di awal abad-20 (Edukasi, Irigasi, Emigrasi).",
+            aktivitas: null
+          }
+        },
+        {
+          id: "xi-3", title: "Bab 7: Kerajaan Islam", icon: <Map size={24} />, color: "bg-emerald-100 text-emerald-600",
+          desc: "Masuknya Islam, Kerajaan Islam Besar, Perdagangan & Budaya.",
+          materi: {
+            tujuan: "Melacak jejak penyebaran Islam dan berdirinya kesultanan di Nusantara.",
+            apersepsi: "Bagaimana Islam bisa menjadi agama mayoritas di Indonesia melalui jalur damai?",
+            inti: "Islam masuk lewat jalur perdagangan, perkawinan, dan tasawuf. Berdirilah kesultanan besar seperti Samudera Pasai, Kesultanan Demak, Mataram Islam, hingga Ternate-Tidore.",
+            aktivitas: null
+          }
+        },
+        {
+          id: "xi-4", title: "Bab 8: Pergerakan Nasional", icon: <Layers size={24} />, color: "bg-indigo-100 text-indigo-600",
+          desc: "Latar Belakang, Organisasi Nasional, Sumpah Pemuda, Pendudukan Jepang.",
+          materi: {
+            tujuan: "Menganalisis lahirnya kesadaran nasional hingga masa pendudukan Jepang.",
+            apersepsi: "Dari perjuangan kedaerahan yang mudah dipatahkan, bangsa kita akhirnya bersatu lewat sumpah pemuda.",
+            inti: "Budi Utomo (1908) menjadi tonggak kesadaran. Disusul oleh Sarekat Islam (SI), Indische Partij (IP), dan PNI. Sumpah Pemuda (1928) mengukuhkan identitas 1 nusa, 1 bangsa, 1 bahasa. Jepang masuk dan membekukan seluruh organisasi, namun melatih pemuda dalam kemiliteran secara tak terduga.",
+            aktivitas: null
+          }
+        },
+        {
+          id: "xi-5", title: "Bab 9: Proklamasi Kemerdekaan", icon: <CheckCircle2 size={24} />, color: "bg-cyan-100 text-cyan-600",
+          desc: "Rengasdengklok, Penyusunan Teks, Pembacaan, Pembentukan Pemerintahan.",
+          materi: {
+            tujuan: "Memahami detik-detik proklamasi dan proses penyusunan teks Proklamasi.",
+            apersepsi: "Jepang menyerah kepada sekutu! Momen krusial ini memicu perdebatan sengit namun akhirnya membidani kemerdekaan.",
+            inti: "Golongan muda menculik Soekarno-Hatta ke Rengasdengklok untuk menghindari pengaruh Jepang. Naskah disusun di rumah Laksamana Maeda hingga dini hari. Tanggal 17 Agustus 1945, di Jl. Pegangsaan Timur No. 56 proklamasi dibacakan.",
+            aktivitas: "timeline_mock"
+          }
+        }
+      ],
+      "Kelas XII": [
+        { 
+          id: "xii-1", title: "Bab 10: Mempertahankan Kemerdekaan", icon: <Shield size={24} />, color: "bg-teal-100 text-teal-600", 
+          desc: "Konflik Indonesia-Belanda, Diplomasi Internasional, Pengakuan Kedaulatan.",
+          materi: {
+            tujuan: "Menganalisis perjuangan fisik dan diplomasi pasca proklamasi.",
+            apersepsi: "Merdeka bukan berarti bebas ancaman. Belanda ingin kembali berkuasa membonceng Sekutu.",
+            inti: "Perjuangan fisik: Pertempuran Surabaya, Ambarawa, Bandung Lautan Api. Diplomasi: Linggarjati, Renville, Roem-Royen, hingga Konferensi Meja Bundar (KMB) 1949.",
+            aktivitas: null
+          }
+        },
+        {
+          id: "xii-2", title: "Bab 11: Demokrasi Awal", icon: <BookOpen size={24} />, color: "bg-fuchsia-100 text-fuchsia-600",
+          desc: "Demokrasi Parlementer, Demokrasi Terpimpin, Kondisi Politik & Ekonomi.",
+          materi: {
+            tujuan: "Memahami dinamika politik Indonesia masa Demokrasi Liberal dan Terpimpin.",
+            apersepsi: "Pemerintahan silih berganti, kabinet jatuh bangun. Mengapa demokrasi awal kita begitu bergejolak?",
+            inti: "Masa Parlementer (1950-1959) diwarnai pergantian 7 kabinet. Dekrit Presiden 1959 mengawali Demokrasi Terpimpin dengan kekuasaan pusat pada Presiden Soekarno.",
+            aktivitas: null
+          }
+        },
+        {
+          id: "xii-3", title: "Bab 12: Orde Baru", icon: <Star size={24} />, color: "bg-yellow-100 text-yellow-600",
+          desc: "Latar Belakang, Kebijakan Ekonomi, Dampak Sosial Politik.",
+          materi: {
+            tujuan: "Mengevaluasi masa pemerintahan Orde Baru di bawah Presiden Soeharto.",
+            apersepsi: "Pembangunan pesat namun diwarnai kontrol ketat. Inilah era Orde Baru.",
+            inti: "Lahir dari Supersemar pasca G30S/PKI. Fokus pada pembangunan ekonomi (Repelita) namun mengorbankan kebebasan berpendapat dan politik praktis (penyederhanaan partai).",
+            aktivitas: null
+          }
+        },
+        {
+          id: "xii-4", title: "Bab 13: Reformasi", icon: <Award size={24} />, color: "bg-rose-100 text-rose-600",
+          desc: "Krisis 1998, Jatuhnya Orde Baru, Era Reformasi, Indonesia Masa Kini.",
+          materi: {
+            tujuan: "Menganalisis proses reformasi dan tantangan bangsa masa kini.",
+            apersepsi: "Krisis moneter memicu gelombang demonstrasi yang meruntuhkan kekuasaan 32 tahun.",
+            inti: "Krisis Asia 1997 memicu krisis multidimensi. Tragedi Trisakti memicu kerusuhan Mei 1998. Soeharto mundur pada 21 Mei 1998. Era Reformasi menjanjikan amandemen UUD, kebebasan pers, dan otonomi daerah.",
+            aktivitas: "timeline_mock"
+          }
+        }
+      ]
+    };
+
+    const SOAL_QUIZ = [
+      {
+        q: "Runtuhnya Kekaisaran Romawi membawa dampak kemunduran bagi bangsa Eropa. Zaman ini dinamakan ...",
+        options: ["Zaman kemunduran", "Renaissance", "Kolonialisme", "Dark Age", "Revolusi Industri"],
+        answer: 3,
+        pembahasan: "Dark Age atau Zaman Kegelapan adalah periode kemunduran bagi bangsa Eropa setelah jatuhnya Kekaisaran Romawi."
+      },
+      {
+        q: "Perang salib/perang suci antara orang-orang Eropa melawan Turki Seljuk dan orang-orang Arab membawa dampak bagi sejarah dunia yaitu ...",
+        options: [
+          "Adanya larangan bagi peziarah Kristen untuk mengunjungi Yerusalem",
+          "Jatuhnya Dinasti Umayyah di Spanyol yang telah tujuh abad berkuasa",
+          "Paus Urbanus berusaha mempersatukan kembali gereja Roma dengan gereja di Romawi Timur",
+          "Terputusnya jalur perdagangan Asia dan Eropa",
+          "Jatuhnya Konstantinopel ke tangan Turki Usmani"
+        ],
+        answer: 3,
+        pembahasan: "Salah satu dampak perang salib adalah terputusnya perdagangan antara Eropa dan Asia karena kota-kota pelabuhan dagang seperti Konstantinopel ditutup bagi pedagang Eropa."
+      },
+      {
+        q: "Jatuhnya kota Konstantinopel ke tangan Turki Usmani membawa dampak ...",
+        options: [
+          "Kemajuan Kota Konstantinopel",
+          "Pecahnya perang salib/perang suci",
+          "Larangan bagi peziarah Kristen untuk mengunjungi Yerusalem",
+          "Bersatunya gereja Roma dan gereja Ortodok",
+          "Penjelajahan samudra oleh bangsa Barat"
+        ],
+        answer: 4,
+        pembahasan: "Salah satu dampak jatuhnya Konstantinopel adalah bangsa Eropa melakukan penjelajahan samudra untuk mencari jalur baru ke Asia."
+      },
+      {
+        q: "Perhatikan data berikut ini: (1) Semangat penaklukan/reconquista, (2) Jatuhnya Kekaisaran Romawi, (3) Keinginan mendapatkan rempah-rempah, (4) Perang salib, (5) Semangat 3G. Dari data di atas yang menjadi pendorong bangsa Eropa melakukan penjelajahan samudra adalah ...",
+        options: ["1, 2, dan 3", "1, 2, dan 4", "1, 3, dan 5", "2, 3, dan 4", "2, 4, dan 5"],
+        answer: 2,
+        pembahasan: "Faktor pendorong utama penjelajahan samudra adalah semangat reconquista, keinginan memperoleh rempah-rempah, dan semangat 3G (Gold, Glory, Gospel)."
+      },
+      {
+        q: "Salah satu penyebab terjadinya perang salib adalah ...",
+        options: [
+          "Jatuhnya Dinasti Umayyah di Spanyol",
+          "Jatuhnya Kekaisaran Romawi",
+          "Jatuhnya Byzantium",
+          "Ditutupnya Konstantinopel bagi pedagang Eropa",
+          "Dark Age"
+        ],
+        answer: 0,
+        pembahasan: "Salah satu penyebab perang salib adalah jatuhnya Dinasti Umayyah di Spanyol yang memicu permusuhan antara kekuatan Kristen Eropa dan dunia Islam."
+      }
+    ];
+
+    // --- MAIN COMPONENT ---
+    function App() {
+      const [currentView, setCurrentView] = useState('login'); 
+      const [selectedClass, setSelectedClass] = useState(null);
+      const [selectedLesson, setSelectedLesson] = useState(null);
+      const [darkMode, setDarkMode] = useState(false);
+      
+      const [userProfile, setUserProfile] = useState(null); 
+      const [isCheckingLogin, setIsCheckingLogin] = useState(true);
+
+      const theme = {
+        bg: darkMode ? "bg-slate-900" : "bg-[#f8f9ff]",
+        surface: darkMode ? "bg-slate-800" : "bg-white",
+        textMain: darkMode ? "text-slate-100" : "text-slate-800",
+        textMuted: darkMode ? "text-slate-400" : "text-slate-500",
+        border: darkMode ? "border-slate-700" : "border-slate-100"
+      };
+
+      useEffect(() => {
+        if (darkMode) {
+          document.body.classList.add('bg-slate-900');
+          document.body.classList.remove('bg-[#f8f9ff]');
+        } else {
+          document.body.classList.add('bg-[#f8f9ff]');
+          document.body.classList.remove('bg-slate-900');
+        }
+      }, [darkMode]);
+
+      useEffect(() => {
+        const savedProfile = localStorage.getItem('siswa_profile');
+        if (savedProfile) {
+          setUserProfile(JSON.parse(savedProfile));
+          setCurrentView('dashboard');
+        } else {
+          setCurrentView('login');
+        }
+        setIsCheckingLogin(false);
+      }, []);
+
+      const navigateTo = (view, data = null) => {
+        if (view === 'lesson_detail' && data && data.subBab) {
+           setCurrentView('sub_chapter_list');
+           setSelectedLesson(data);
+           window.scrollTo(0, 0);
+           return;
+        }
+
+        setCurrentView(view);
+        if (view === 'class_list') setSelectedClass(data);
+        if (view === 'lesson_detail' || view === 'sub_chapter_list') setSelectedLesson(data);
+        window.scrollTo(0, 0);
+      };
+
+      const handleLogin = (name, studentClass) => {
+        const profile = { name, class: studentClass };
+        localStorage.setItem('siswa_profile', JSON.stringify(profile));
+        setUserProfile(profile);
+        setCurrentView('dashboard');
+      };
+
+      const handleLogout = () => {
+        localStorage.removeItem('siswa_profile');
+        setUserProfile(null);
+        setCurrentView('login');
+      };
+
+      const handleQuizComplete = (score) => {
+        navigateTo('dashboard');
+        alert(`Selamat! Kamu berhasil menjawab ${score}/${SOAL_QUIZ.length} pertanyaan dengan benar.`);
+      };
+
+      const TopHeader = ({ showBack, onBackClick }) => (
+        <div className={`flex justify-between items-center p-6 pt-8 ${theme.bg}`}>
+          {showBack ? (
+            <button onClick={onBackClick || (() => setCurrentView('dashboard'))} className={`p-2 rounded-full ${theme.surface} shadow-sm border ${theme.border} text-slate-600 dark:text-slate-300 active:scale-95`}>
+              <ChevronLeft size={24} />
+            </button>
+          ) : (
+             <div className="flex items-center gap-3">
+               <div className="bg-blue-600 w-10 h-10 rounded-xl flex items-center justify-center shadow-lg shadow-blue-200 dark:shadow-blue-900/20">
+                  <BookOpen size={20} className="text-white" />
+               </div>
+               <span className={`font-bold text-lg tracking-tight ${theme.textMain}`}>E-Modul</span>
+             </div>
+          )}
+          
+          <div className="flex gap-3">
+            <button onClick={() => setDarkMode(!darkMode)} className={`p-2 rounded-full ${theme.surface} shadow-sm border ${theme.border}`}>
+              {darkMode ? <Sun size={20} className="text-yellow-400" /> : <Moon size={20} className="text-slate-400" />}
+            </button>
+            <button onClick={() => navigateTo('profile')} className={`p-2 rounded-full ${theme.surface} shadow-sm border ${theme.border} active:scale-95 transition-transform`}>
+              <User size={20} className={theme.textMain} />
+            </button>
+          </div>
+        </div>
+      );
+
+      const BottomNav = () => (
+        <div className={`fixed bottom-0 left-0 right-0 max-w-md mx-auto ${theme.surface} border-t ${theme.border} rounded-t-3xl shadow-[0_-4px_20px_rgba(0,0,0,0.05)] px-6 py-4 flex justify-between items-center z-50`}>
+          {[
+            { id: 'dashboard', icon: Home, label: 'Home' },
+            { id: 'all_materials', icon: Search, label: 'Eksplor', action: () => navigateTo('all_materials') },
+            { id: 'class_list', icon: BookOpen, label: 'Kelasku', action: () => navigateTo('class_list', userProfile?.class) },
+            { id: 'quiz', icon: HelpCircle, label: 'Kuis', action: () => navigateTo('quiz') },
+            { id: 'profile', icon: User, label: 'Profil', action: () => navigateTo('profile') },
+          ].map((item) => {
+            const Icon = item.icon;
+            const isActive = currentView === item.id || (item.id === 'class_list' && (currentView === 'lesson_detail' || currentView === 'sub_chapter_list') && selectedClass); 
+            return (
+              <button 
+                key={item.id} 
+                onClick={() => {
+                  if(item.action) item.action();
+                  else if(item.id === 'dashboard') navigateTo('dashboard');
+                }}
+                className="flex flex-col items-center gap-1 relative"
+              >
+                <div className={`p-3 rounded-2xl transition-all duration-300 ${isActive ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 dark:shadow-blue-900/30' : theme.textMuted}`}>
+                  <Icon size={24} strokeWidth={isActive ? 2.5 : 2} />
+                </div>
+                {isActive && <span className="text-[10px] font-bold text-blue-600 absolute -bottom-3">{item.label}</span>}
+              </button>
+            );
+          })}
+        </div>
+      );
+
+      const LoginView = () => {
+        const [name, setName] = useState('');
+        const [studentClass, setStudentClass] = useState('Kelas X');
+
+        const onSubmit = (e) => {
+          e.preventDefault();
+          if (name.trim()) handleLogin(name, studentClass);
+        };
+
+        return (
+          <div className={`min-h-screen flex flex-col items-center justify-center p-6 ${theme.bg}`}>
+            <div className="w-full max-w-sm">
+              <div className="text-center mb-10">
+                <div className="w-24 h-24 bg-blue-600 rounded-[2rem] mx-auto mb-6 flex items-center justify-center shadow-2xl shadow-blue-200">
+                   <BookOpen size={48} className="text-white" />
+                </div>
+                <h1 className={`text-3xl font-extrabold mb-3 ${theme.textMain} tracking-tight`}>E-Modul Sejarah</h1>
+                <p className={`${theme.textMuted} font-medium`}>Halo! Yuk, mulai perjalanan belajarmu hari ini.</p>
+              </div>
+
+              <form onSubmit={onSubmit} className="space-y-6">
+                <div className="space-y-2">
+                  <label className={`text-sm font-bold ml-1 ${theme.textMain}`}>Nama Lengkap</label>
+                  <input 
+                    type="text" 
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Masukkan nama kamu"
+                    className={`w-full px-5 py-4 rounded-2xl border ${theme.border} ${theme.surface} ${theme.textMain} focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all font-medium`}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className={`text-sm font-bold ml-1 ${theme.textMain}`}>Tingkat Kelas</label>
+                  <div className="relative">
+                    <select 
+                      value={studentClass}
+                      onChange={(e) => setStudentClass(e.target.value)}
+                      className={`w-full px-5 py-4 rounded-2xl border ${theme.border} ${theme.surface} ${theme.textMain} font-medium appearance-none focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all cursor-pointer`}
+                    >
+                      <option value="Kelas X">Kelas X</option>
+                      <option value="Kelas XI">Kelas XI</option>
+                      <option value="Kelas XII">Kelas XII</option>
+                    </select>
+                    <ChevronLeft className="absolute right-5 top-1/2 -translate-y-1/2 rotate-[-90deg] text-slate-400 pointer-events-none" size={20} />
+                  </div>
+                </div>
+
+                <button 
+                  type="submit"
+                  className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-xl shadow-blue-200 active:scale-95 transition-all mt-4 text-lg"
+                >
+                  Mulai Belajar 🚀
+                </button>
+              </form>
+            </div>
+          </div>
+        );
+      };
+
+      const ProfileView = () => (
+        <div className={`pb-24 min-h-screen ${theme.bg}`}>
+          <TopHeader showBack />
+          <div className="px-6 text-center mt-6">
+            <div className="w-28 h-28 bg-blue-100 rounded-full mx-auto flex items-center justify-center mb-4 border-4 border-white dark:border-slate-800 shadow-xl">
+              <User size={56} className="text-blue-600" />
+            </div>
+            <h2 className={`text-2xl font-bold ${theme.textMain}`}>{userProfile?.name}</h2>
+            <p className={`text-sm ${theme.textMuted} mt-2 font-medium bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 inline-block px-4 py-1.5 rounded-full`}>{userProfile?.class}</p>
+          </div>
+
+          <div className="px-6 mt-12">
+            <button 
+              onClick={handleLogout}
+              className="w-full py-4 bg-red-50 dark:bg-red-900/20 text-red-600 font-bold rounded-2xl border border-red-200 dark:border-red-900/50 hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors flex items-center justify-center gap-2 active:scale-95"
+            >
+              Keluar Akun <ArrowRight size={18} />
+            </button>
+          </div>
+        </div>
+      );
+
+      const DashboardView = () => {
+        const currentModules = userProfile ? (KURIKULUM[userProfile.class] || []) : [];
+        const featuredModule = currentModules.length > 0 ? currentModules[0] : null;
+
+        return (
+          <div className="pb-24">
+            <TopHeader />
+            
+            <div className="px-6 relative">
+              <h1 className={`text-2xl font-bold mb-6 ${theme.textMain}`}>Halo, {userProfile?.name} 👋</h1>
+              
+              {featuredModule ? (
+                <div className="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-3xl p-6 text-white shadow-2xl relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-10 -mt-10"></div>
+                  <div className="absolute bottom-0 left-0 w-24 h-24 bg-white opacity-10 rounded-full -ml-8 -mb-8"></div>
+                  
+                  <div className="relative z-10 flex justify-between items-center">
+                    <div className="w-[60%]">
+                      <p className="text-blue-100 text-xs font-semibold uppercase tracking-wider mb-2">Modul Pertama</p>
+                      <h2 className="text-xl font-bold mb-4 leading-tight">{featuredModule.title.split(': ')[1] || featuredModule.title}</h2>
+                      <button 
+                        onClick={() => navigateTo('lesson_detail', featuredModule)}
+                        className="bg-white text-indigo-600 px-5 py-2.5 rounded-full font-bold text-sm flex items-center gap-2 hover:bg-blue-50 transition-colors shadow-lg shadow-indigo-900/20"
+                      >
+                        Pelajari <ArrowRight size={16} />
+                      </button>
+                    </div>
+                    <div className="w-28 h-28 bg-white/10 rounded-2xl backdrop-blur-sm flex items-center justify-center border border-white/20 rotate-3 shadow-inner">
+                      <span className="text-6xl drop-shadow-lg">📚</span>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className={`${theme.surface} p-6 rounded-3xl border ${theme.border} text-center`}>
+                  <p className={theme.textMuted}>Belum ada materi untuk kelas ini.</p>
+                </div>
+              )}
+            </div>
+
+            <div className="px-6 mt-8 mb-4">
+              <div className="flex justify-between items-end mb-4">
+                <h3 className={`text-lg font-bold ${theme.textMain}`}>Materi {userProfile?.class}</h3>
+                <span onClick={() => navigateTo('all_materials')} className="text-blue-600 text-sm font-bold cursor-pointer hover:underline">Semua Kelas</span>
+              </div>
+              <div className="space-y-4">
+                {currentModules.map((lesson) => (
+                  <div 
+                    key={lesson.id}
+                    onClick={() => navigateTo('lesson_detail', lesson)}
+                    className={`${theme.surface} border ${theme.border} p-4 rounded-3xl shadow-sm flex items-center gap-4 cursor-pointer hover:border-blue-400 transition-colors active:scale-[0.98] group`}
+                  >
+                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 ${lesson.color} group-hover:scale-110 transition-transform`}>
+                      {lesson.icon}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h4 className={`font-bold text-base ${theme.textMain} mb-1 truncate`}>{lesson.title}</h4>
+                      <p className={`text-xs ${theme.textMuted} line-clamp-1`}>{lesson.desc}</p>
+                    </div>
+                    <div className={`w-8 h-8 rounded-full border-2 ${theme.border} flex items-center justify-center text-slate-300 group-hover:border-blue-400 group-hover:text-blue-500 transition-colors shrink-0`}>
+                      <ArrowRight size={16} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      const ClassListView = () => (
+        <div className="pb-24 min-h-screen">
+          <TopHeader showBack onBackClick={() => navigateTo('dashboard')} />
+          <div className="px-6">
+            <h2 className={`text-2xl font-bold mb-2 ${theme.textMain}`}>{selectedClass || userProfile?.class}</h2>
+            <p className={`${theme.textMuted} mb-6`}>Pilih bab untuk mulai belajar.</p>
+            
+            <div className="space-y-4">
+              {KURIKULUM[selectedClass || userProfile?.class]?.map((lesson, idx) => (
+                <div 
+                  key={lesson.id}
+                  onClick={() => navigateTo('lesson_detail', lesson)}
+                  className={`${theme.surface} border ${theme.border} p-4 rounded-3xl shadow-sm flex items-center gap-4 cursor-pointer hover:border-blue-300 transition-colors group`}
+                >
+                  <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 ${lesson.color} group-hover:scale-110 transition-transform`}>
+                    {lesson.icon}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h4 className={`font-bold text-base ${theme.textMain} mb-1 truncate`}>{lesson.title}</h4>
+                    <p className={`text-xs ${theme.textMuted} line-clamp-2`}>{lesson.desc}</p>
+                  </div>
+                  <div className={`w-8 h-8 rounded-full border-2 ${theme.border} flex items-center justify-center text-slate-300 shrink-0`}>
+                    <ArrowRight size={16} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+
+      const SubChapterListView = () => {
+        if (!selectedLesson || !selectedLesson.subBab) return null;
+        return (
+          <div className="pb-24 min-h-screen">
+            <TopHeader showBack onBackClick={() => navigateTo('class_list', selectedClass || userProfile?.class)} />
+            <div className="px-6">
+              <h2 className={`text-2xl font-bold mb-2 ${theme.textMain}`}>{selectedLesson.title}</h2>
+              <p className={`${theme.textMuted} mb-6`}>{selectedLesson.desc}</p>
+              
+              <div className="space-y-4">
+                {selectedLesson.subBab.map((sub, idx) => (
+                  <div 
+                    key={sub.id}
+                    onClick={() => navigateTo('lesson_detail', sub)}
+                    className={`${theme.surface} border ${theme.border} p-4 rounded-3xl shadow-sm flex items-center gap-4 cursor-pointer hover:border-blue-300 transition-colors group`}
+                  >
+                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 ${sub.color} group-hover:scale-110 transition-transform`}>
+                      {sub.icon}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h4 className={`font-bold text-base ${theme.textMain} mb-1 truncate`}>{sub.title}</h4>
+                      <p className={`text-xs ${theme.textMuted} line-clamp-2`}>{sub.desc}</p>
+                    </div>
+                    <div className={`w-8 h-8 rounded-full border-2 ${theme.border} flex items-center justify-center text-slate-300 shrink-0`}>
+                      <ArrowRight size={16} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      const LessonDetailView = () => {
+        if (!selectedLesson) return null;
+        
+        let currentClassList = KURIKULUM[selectedClass || userProfile?.class] || [];
+        let pClassList = [];
+        let currentIndex = -1;
+
+        if (selectedLesson.parentId) {
+           const parent = currentClassList.find(l => l.id === selectedLesson.parentId);
+           if (parent && parent.subBab) {
+               pClassList = parent.subBab;
+               currentIndex = pClassList.findIndex(l => l.id === selectedLesson.id);
+           }
+        } else {
+           pClassList = currentClassList;
+           currentIndex = pClassList.findIndex(l => l.id === selectedLesson.id);
+        }
+
+        const prevLesson = currentIndex > 0 ? pClassList[currentIndex - 1] : null;
+        const nextLesson = currentIndex !== -1 && currentIndex < pClassList.length - 1 ? pClassList[currentIndex + 1] : null;
+
+        const content = selectedLesson.materi || {
+          tujuan: "Memahami materi dasar dari bab ini.",
+          apersepsi: "Kumpulkan fokus untuk memahami bab ini.",
+          inti: "Materi inti belum tersedia.",
+          aktivitas: null
+        };
+
+        const handleBackClick = () => {
+           if (selectedLesson.parentId) {
+               const parent = currentClassList.find(l => l.id === selectedLesson.parentId);
+               navigateTo('sub_chapter_list', parent);
+           } else {
+               navigateTo('class_list', selectedClass || userProfile?.class);
+           }
+        };
+
+        return (
+          <div className={`pb-24 min-h-screen ${theme.bg}`}>
+            <div className="relative h-64 bg-slate-800 rounded-b-[40px] overflow-hidden">
+              <div className="absolute inset-0 opacity-40 mix-blend-overlay bg-gradient-to-tr from-blue-900 to-indigo-500"></div>
+              <img src={`https://images.unsplash.com/photo-1461360370896-922624d12aa1?auto=format&fit=crop&q=80&w=800`} className="w-full h-full object-cover opacity-50" alt="History bg" />
+              
+              <div className="absolute top-8 left-6 right-6 flex justify-between">
+                 <button onClick={handleBackClick} className="p-2 rounded-full bg-white/20 backdrop-blur text-white active:scale-95">
+                  <ChevronLeft size={24} />
+                </button>
+                <div className="flex gap-2">
+                   <button className="p-2 rounded-full bg-white/20 backdrop-blur text-white active:scale-95"><Map size={20} /></button>
+                </div>
+              </div>
+
+              <div className="absolute bottom-8 left-8 right-8 text-white">
+                <span className="bg-blue-600 text-xs font-bold px-3 py-1 rounded-full mb-3 inline-block uppercase tracking-wider">{selectedLesson.parentId ? 'Sub-Materi Fokus' : 'Materi Fokus'}</span>
+                <h1 className="text-3xl font-bold leading-tight">{selectedLesson.title}</h1>
+              </div>
+            </div>
+
+            <div className="px-6 -mt-4 relative z-10 space-y-6">
+              <div className={`${theme.surface} rounded-3xl p-6 shadow-sm border ${theme.border}`}>
+                 <div className="flex items-center gap-3 mb-3">
+                   <div className="bg-green-100 dark:bg-green-900/30 p-2 rounded-xl text-green-600 dark:text-green-400"><CheckCircle2 size={20} /></div>
+                   <h3 className={`font-bold text-lg ${theme.textMain}`}>Tujuan Belajar</h3>
+                 </div>
+                 <p className={`text-sm leading-relaxed ${theme.textMuted}`}>{content.tujuan}</p>
+              </div>
+
+              <div className={`${theme.surface} rounded-3xl p-6 shadow-sm border ${theme.border}`}>
+                 <div className="flex items-center gap-3 mb-3">
+                   <div className="bg-yellow-100 dark:bg-yellow-900/30 p-2 rounded-xl text-yellow-600 dark:text-yellow-400"><HelpCircle size={20} /></div>
+                   <h3 className={`font-bold text-lg ${theme.textMain}`}>Pemantik</h3>
+                 </div>
+                 <p className={`text-sm leading-relaxed ${theme.textMuted} italic`}>"{content.apersepsi}"</p>
+              </div>
+
+              <div className={`${theme.surface} rounded-3xl p-6 shadow-sm border ${theme.border}`}>
+                 <div className="flex items-center gap-3 mb-4">
+                   <div className="bg-blue-100 dark:bg-blue-900/30 p-2 rounded-xl text-blue-600 dark:text-blue-400"><FileText size={20} /></div>
+                   <h3 className={`font-bold text-lg ${theme.textMain}`}>Materi Inti</h3>
+                 </div>
+                 {content.blok?.length > 0 ? (
+                   <div className="space-y-5">
+                     {content.blok.map((blok, idx) => (
+                       <div key={`blok-${idx}`} className="space-y-3">
+                         {blok.judul && (
+                           <h4 className={`text-sm font-bold ${theme.textMain}`}>{blok.judul}</h4>
+                         )}
+                         {blok.teks && (
+                           <p className={`text-sm leading-relaxed text-justify ${theme.textMain}`}>{blok.teks}</p>
+                         )}
+                         {blok.gambar && (
+                           <figure className={`rounded-2xl overflow-hidden border ${theme.border} bg-slate-50 dark:bg-slate-800/50`}>
+                             <img
+                               src={blok.gambar.src}
+                               alt={blok.gambar.caption || `Gambar materi ${idx + 1}`}
+                               className="w-full h-auto object-cover"
+                               loading="lazy"
+                             />
+                             {blok.gambar.caption && (
+                               <figcaption className={`px-3 py-2 text-xs ${theme.textMuted}`}>{blok.gambar.caption}</figcaption>
+                             )}
+                           </figure>
+                         )}
+                       </div>
+                     ))}
+                   </div>
+                 ) : (
+                   <>
+                     <p className={`text-sm leading-relaxed text-justify whitespace-pre-line ${theme.textMain}`}>{content.inti}</p>
+                     {content.gambar?.length > 0 && (
+                       <div className="mt-6">
+                         <h4 className={`font-bold text-sm mb-3 ${theme.textMain}`}>Galeri Materi</h4>
+                         <div className="space-y-4">
+                           {content.gambar.map((item, idx) => (
+                             <figure key={`${item.src}-${idx}`} className={`rounded-2xl overflow-hidden border ${theme.border} bg-slate-50 dark:bg-slate-800/50`}>
+                               <img src={item.src} alt={item.caption || `Gambar materi ${idx + 1}`} className="w-full h-auto object-cover" loading="lazy" />
+                               {item.caption && (
+                                 <figcaption className={`px-3 py-2 text-xs ${theme.textMuted}`}>{item.caption}</figcaption>
+                               )}
+                             </figure>
+                           ))}
+                         </div>
+                       </div>
+                     )}
+                   </>
+                 )}
+                 
+                 {content.videoId ? (
+                    <div className="mt-6 rounded-2xl overflow-hidden shadow-lg border-2 border-slate-200 dark:border-slate-700 bg-black aspect-video relative">
+                      <iframe 
+                        className="w-full h-full absolute top-0 left-0"
+                        src={`https://www.youtube.com/embed/${content.videoId}?rel=0`}
+                        title="YouTube video player"
+                        frameBorder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                      ></iframe>
+                    </div>
+                 ) : (
+                    <div className="mt-6 h-40 bg-slate-100 dark:bg-slate-700/50 rounded-2xl flex flex-col items-center justify-center border-2 border-dashed border-slate-300 dark:border-slate-600 relative overflow-hidden group">
+                        <PlayCircle size={48} className="text-slate-300 dark:text-slate-600 mb-2 z-10" />
+                        <span className="text-xs font-medium text-slate-400 dark:text-slate-500 z-10">Video Tidak Tersedia</span>
+                    </div>
+                 )}
+              </div>
+
+              {content.aktivitas === 'timeline_mock' && (
+                <div className={`${theme.surface} rounded-3xl p-6 shadow-sm border ${theme.border} bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20`}>
+                  <h3 className="font-bold text-lg text-indigo-900 dark:text-indigo-200 mb-4">Aktivitas: Garis Waktu</h3>
+                  <div className="relative pl-6 border-l-2 border-indigo-200 dark:border-indigo-700/50 space-y-6">
+                    <div>
+                      <div className="absolute w-4 h-4 bg-indigo-500 rounded-full -left-[9px] mt-1 border-4 border-white dark:border-slate-800"></div>
+                      <p className="font-bold text-indigo-900 dark:text-indigo-200 text-sm">Abad ke-5 M</p>
+                      <p className="text-xs text-indigo-700/70 dark:text-indigo-300/70 mt-1">Kerajaan Kutai berdiri.</p>
+                    </div>
+                    <div>
+                      <div className="absolute w-4 h-4 bg-purple-500 rounded-full -left-[9px] mt-1 border-4 border-white dark:border-slate-800"></div>
+                      <p className="font-bold text-indigo-900 dark:text-indigo-200 text-sm">Tahun 1511</p>
+                      <p className="text-xs text-indigo-700/70 dark:text-indigo-300/70 mt-1">Portugis menaklukkan Malaka.</p>
+                    </div>
+                  </div>
+                  <button className="mt-6 w-full py-3 bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-700 text-indigo-600 dark:text-indigo-400 font-bold rounded-xl text-sm shadow-sm active:scale-95 transition-transform">
+                    Mainkan Simulasi 🎮
+                  </button>
+                </div>
+              )}
+
+              {/* Action Button & Navigation */}
+              <div className="flex gap-4 mb-8 pt-4">
+                {prevLesson ? (
+                  <button 
+                    onClick={() => navigateTo('lesson_detail', prevLesson)}
+                    className="flex-1 py-4 px-2 bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold rounded-2xl shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95 text-xs"
+                  >
+                    <ChevronLeft size={16} /> Sebelumnya
+                  </button>
+                ) : (
+                  <div className="flex-1"></div>
+                )}
+                
+                {nextLesson ? (
+                  <button 
+                    onClick={() => navigateTo('lesson_detail', nextLesson)}
+                    className="flex-[1.5] py-4 px-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-blue-200/50 flex items-center justify-center gap-2 transition-all active:scale-95 text-xs"
+                  >
+                    Selanjutnya <ArrowRight size={16} />
+                  </button>
+                ) : (
+                  <button 
+                    onClick={() => navigateTo('quiz')}
+                    className="flex-[1.5] py-4 px-2 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-2xl shadow-lg shadow-orange-200/50 flex items-center justify-center gap-2 transition-all active:scale-95 text-xs"
+                  >
+                    Mulai Kuis <CheckCircle2 size={16} />
+                  </button>
+                )}
+              </div>
+
+            </div>
+          </div>
+        );
+      };
+
+      const AllMaterialsView = () => (
+        <div className="pb-24 min-h-screen">
+          <TopHeader showBack onBackClick={() => navigateTo('dashboard')} />
+          <div className="px-6">
+            <h2 className={`text-2xl font-bold mb-2 ${theme.textMain}`}>Eksplorasi Materi</h2>
+            <p className={`${theme.textMuted} mb-6`}>Jelajahi seluruh kurikulum sejarah untuk semua tingkatan.</p>
+            
+            {Object.entries(KURIKULUM).map(([className, lessons]) => (
+              <div key={className} className="mb-8">
+                <div className="flex items-center gap-4 mb-4">
+                  <h3 className={`font-bold text-sm uppercase tracking-widest text-blue-600 shrink-0`}>{className}</h3>
+                  <div className={`h-[1px] flex-1 border-t-2 border-dashed ${theme.border}`}></div>
+                </div>
+                
+                <div className="space-y-4">
+                  {lessons.map((lesson) => (
+                    <div 
+                      key={lesson.id}
+                      onClick={() => navigateTo('lesson_detail', lesson)}
+                      className={`${theme.surface} border ${theme.border} p-4 rounded-3xl shadow-sm flex items-center gap-4 cursor-pointer hover:border-blue-400 transition-colors active:scale-95 group`}
+                    >
+                      <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 ${lesson.color} group-hover:scale-110 transition-transform`}>
+                        {lesson.icon}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className={`font-bold text-base ${theme.textMain} mb-1 truncate`}>{lesson.title}</h4>
+                        <p className={`text-xs ${theme.textMuted} line-clamp-2 leading-relaxed`}>{lesson.desc}</p>
+                      </div>
+                      <div className={`w-8 h-8 rounded-full border-2 ${theme.border} flex items-center justify-center text-slate-300 group-hover:border-blue-400 group-hover:text-blue-500 shrink-0 transition-colors`}>
+                        <ArrowRight size={16} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+
+      const QuizView = () => {
+        const [answers, setAnswers] = useState({});
+        const [submitted, setSubmitted] = useState(false);
+        const [score, setScore] = useState(0);
+
+        const onPick = (qIdx, optIdx) => {
+          if (submitted) return;
+          setAnswers((prev) => ({ ...prev, [qIdx]: optIdx }));
+        };
+
+        const onSubmitQuiz = () => {
+          if (Object.keys(answers).length < SOAL_QUIZ.length) {
+            alert("Jawab semua soal terlebih dahulu.");
+            return;
+          }
+
+          let totalBenar = 0;
+          SOAL_QUIZ.forEach((item, idx) => {
+            if (answers[idx] === item.answer) totalBenar += 1;
+          });
+          setScore(totalBenar);
+          setSubmitted(true);
+        };
+
+        return (
+          <div className={`pb-24 min-h-screen ${theme.bg}`}>
+            <TopHeader showBack onBackClick={() => navigateTo('dashboard')} />
+            <div className="px-6">
+              <h2 className={`text-2xl font-bold mb-2 ${theme.textMain}`}>Kuis Bab 5.1</h2>
+              <p className={`${theme.textMuted} mb-6`}>Penjelajahan Samudra - pilih satu jawaban yang benar.</p>
+
+              {submitted && (
+                <div className="mb-6 p-4 rounded-2xl border border-blue-200 bg-blue-50 dark:bg-blue-900/20 dark:border-blue-900/40">
+                  <p className="text-blue-700 dark:text-blue-300 font-bold text-sm">
+                    Skor kamu: {score} / {SOAL_QUIZ.length}
+                  </p>
+                  <p className="text-blue-600 dark:text-blue-400 text-xs mt-1">
+                    Pembahasan ditampilkan di bawah ini.
+                  </p>
+                </div>
+              )}
+
+              <div className="space-y-5">
+                {SOAL_QUIZ.map((soal, qIdx) => {
+                  const picked = answers[qIdx];
+                  const isCorrect = picked === soal.answer;
+                  return (
+                    <div key={qIdx} className={`${theme.surface} border ${theme.border} rounded-3xl p-5 shadow-sm`}>
+                      <p className={`text-sm font-bold leading-relaxed mb-4 ${theme.textMain}`}>
+                        {qIdx + 1}. {soal.q}
+                      </p>
+
+                      <div className="space-y-2">
+                        {soal.options.map((opt, oIdx) => {
+                          const active = picked === oIdx;
+                          let optionClass = `${theme.border} ${theme.textMain}`;
+                          if (submitted && oIdx === soal.answer) {
+                            optionClass = "border-green-300 bg-green-50 text-green-700 dark:bg-green-900/20 dark:border-green-800 dark:text-green-300";
+                          } else if (submitted && active && oIdx !== soal.answer) {
+                            optionClass = "border-red-300 bg-red-50 text-red-700 dark:bg-red-900/20 dark:border-red-800 dark:text-red-300";
+                          } else if (active) {
+                            optionClass = "border-blue-300 bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:border-blue-800 dark:text-blue-300";
+                          }
+
+                          return (
+                            <button
+                              key={oIdx}
+                              onClick={() => onPick(qIdx, oIdx)}
+                              className={`w-full text-left px-3 py-2 rounded-xl border text-sm transition-colors ${optionClass}`}
+                            >
+                              <span className="font-semibold mr-2">{String.fromCharCode(65 + oIdx)}.</span>
+                              {opt}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {submitted && (
+                        <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700 space-y-2">
+                          <p className={`text-xs font-bold ${isCorrect ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}>
+                            {isCorrect ? "Jawaban kamu benar." : "Jawaban kamu belum tepat."}
+                          </p>
+                          <p className={`text-xs ${theme.textMain}`}>
+                            <span className="font-bold">Kunci jawaban: </span>
+                            {String.fromCharCode(65 + soal.answer)}
+                          </p>
+                          <p className={`text-xs leading-relaxed text-justify ${theme.textMuted}`}>
+                            <span className="font-bold">Pembahasan: </span>
+                            {soal.pembahasan}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {!submitted ? (
+                <button
+                  onClick={onSubmitQuiz}
+                  className="mt-6 mb-8 w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-blue-200/50 active:scale-95 transition-all"
+                >
+                  Submit Jawaban
+                </button>
+              ) : (
+                <button
+                  onClick={() => handleQuizComplete(score)}
+                  className="mt-6 mb-8 w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-lg shadow-emerald-200/50 active:scale-95 transition-all"
+                >
+                  Selesai
+                </button>
+              )}
+            </div>
+          </div>
+        );
+      };
+
+      return (
+        <div className={`min-h-screen font-sans transition-colors duration-300 ${theme.bg}`}>
+          {/* Main App Container */}
+          <div className={`max-w-md mx-auto min-h-screen relative shadow-2xl overflow-x-hidden ${theme.bg}`}>
+            
+            {isCheckingLogin ? (
+               <div className="min-h-screen flex items-center justify-center">
+                 <div className="w-10 h-10 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
+               </div>
+            ) : currentView === 'login' ? (
+              <LoginView />
+            ) : (
+              <>
+                {currentView === 'dashboard' && <DashboardView />}
+                {currentView === 'class_list' && <ClassListView />}
+                {currentView === 'sub_chapter_list' && <SubChapterListView />}
+                {currentView === 'lesson_detail' && <LessonDetailView />}
+                {currentView === 'quiz' && <QuizView />}
+                {currentView === 'all_materials' && <AllMaterialsView />}
+                {currentView === 'profile' && <ProfileView />}
+
+                {currentView !== 'quiz' && <BottomNav />}
+              </>
+            )}
+
+          </div>
+        </div>
+      );
+    }
+
+    const root = createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
